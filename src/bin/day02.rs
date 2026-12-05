@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-use std::sync::LazyLock;
 use std::iter;
 
 const INPUT: &str = include_str!("../../inputs/day02.txt");
@@ -9,7 +7,7 @@ fn main() {
     println!("Part 2: {}", part2(INPUT));
 }
 
-const fn waypoint_pos(c: char) -> i32 {
+const fn waypoint_pos(c: char) -> usize {
     match c {
         'r' => 0,
         'o' => 1,
@@ -21,7 +19,7 @@ const fn waypoint_pos(c: char) -> i32 {
     }
 }
 
-fn part1(input: &str) -> i32 {
+fn part1(input: &str) -> usize {
     let mut waypoints = iter::once('r')
                       .chain(input.chars().into_iter())
                       .peekable();
@@ -45,24 +43,33 @@ fn part1(input: &str) -> i32 {
     dist
 }
 
-const fn sort_order(c: char) -> i32 {
-    match c {
-        'r' => 0,
-        'o' => 5,
-        'y' => 4,
-        'g' => 3,
-        'b' => 2,
-        'v' => 1,
-        _ => panic!("Invalid waypoint character"),
+fn part2(input: &str) -> usize {
+    let mut counts: [usize; 6] = [0; 6];
+    // Add starting pos at red
+    counts[0] += 1;
+
+    input.chars().for_each(|colour| counts[waypoint_pos(colour)] += 1);
+    counts.rotate_left(1);
+
+    let mut dist = 0;
+    let cal_loop_dist = |count| (count - 1) * 6;
+    let cal_next_dist = |current_index, next_index| 6 - (next_index - current_index); 
+
+    let mut count_index = counts.iter()
+                    .enumerate()
+                    .filter(|(_, count)| **count > 0)
+                    .peekable();
+
+    while let Some((index, count)) = count_index.next() {
+        if let Some(&(next_index, _)) = count_index.peek() {
+            dist += cal_loop_dist(count) + cal_next_dist(index, next_index);
+        }
+        else {
+            dist += cal_loop_dist(count)
+        }
     }
-}
 
-fn part2(input: &str) -> i32 {
-    let mut waypoints: Vec<char> = input.chars().collect();
-
-    waypoints.sort_by(|l, r| sort_order(*l).cmp(&sort_order(*r)));
-
-    part1(&waypoints.iter().cloned().collect::<String>())
+    dist
 }
 
 
