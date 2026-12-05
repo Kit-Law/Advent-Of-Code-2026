@@ -1,0 +1,40 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "lldb",
+        "request": "launch",
+        "name": "Debug Current AoC Day",
+        "cargo": {
+          "args": [
+            "build",
+            "--bin=${fileBasenameNoExtension}"
+          ],
+          "filter": {
+            "name": "${fileBasenameNoExtension}",
+            "kind": "bin"
+          }
+        },
+        "args": [],
+        "cwd": "${workspaceFolder}"
+      },
+      {
+        "type": "lldb",
+        "request": "launch",
+        "name": "Debug Current AoC Day (Tests)",
+        "cargo": {
+          "args": [
+            "test",
+            "--no-run",
+            "--bin=${fileBasenameNoExtension}"
+          ],
+          "filter": {
+            "name": "${fileBasenameNoExtension}",
+            "kind": "bin"
+          }
+        },
+        "args": [],
+        "cwd": "${workspaceFolder}"
+      }
+    ]
+  }
