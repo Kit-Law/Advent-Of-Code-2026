@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 const INPUT: &str = include_str!("../../inputs/day01.txt");
 
 fn main() {
@@ -5,14 +7,28 @@ fn main() {
     println!("Part 2: {}", part2(INPUT));
 }
 
-fn part1(input: &str) -> usize {
-    // Parse and solve Part 1
-    0
+fn part1(input: &str) -> i64 {
+    let mut id_counts = BTreeMap::new();
+
+    input.lines().for_each(|id| {
+        *id_counts.entry(id.parse::<i64>().unwrap()).or_insert(0) += 1;
+    });
+
+    let mut ordered_counts = Vec::from_iter(id_counts);
+    ordered_counts.select_nth_unstable_by_key(2, |&(_, count)| std::cmp::Reverse(count));
+    ordered_counts.iter().take(3).map(|(id, _count)| id).product()
 }
 
-fn part2(input: &str) -> usize {
-    // Parse and solve Part 2
-    0
+fn part2(input: &str) -> i64 {
+    let mut id_counts = BTreeMap::new();
+
+    input.lines().for_each(|id| {
+        *id_counts.entry(id.parse::<i64>().unwrap()).or_insert(0) += 1;
+    });
+
+    let mut ordered_counts = Vec::from_iter(id_counts);
+    ordered_counts.select_nth_unstable_by_key(2, |&(_, count)| count);
+    ordered_counts.iter().take(3).map(|(id, _count)| id).product()
 }
 
 
@@ -29,6 +45,6 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE), 193050);
     }
 }
